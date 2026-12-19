@@ -259,7 +259,7 @@ Depuis `backend/`. Les tests démarrent la vraie API en mémoire avec une base S
 
 Résultat au 19/12/2026 : **91 tests réussis sur 91**.
 
-L'application a aussi été essayée dans Edge avec de vrais horaires : connexion, demande, échange à trois, mise à jour en direct, import, répartition, exports. L'analyse a été essayée avec le mode simulé et de fausses réponses, pas encore avec un vrai modèle.
+L'application a aussi été essayée dans Edge avec de vrais horaires : connexion, demande, échange à trois, mise à jour en direct, import, répartition, exports. L'analyse a été essayée avec le mode simulé, puis avec un vrai modèle local (Ollama, `llama3.2`) sur un motif. Ce petit modèle peut se contredire (un même cours classé à la fois en préférence et en critère impératif) : c'est le coordinateur qui décide.
 
 ## Captures d'écran
 

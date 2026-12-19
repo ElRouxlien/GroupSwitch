@@ -4,6 +4,8 @@ using GroupSwitch.Data.DataAccess;
 using GroupSwitch.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
+using System.Text.RegularExpressions;
+using Group = GroupSwitch.Data.Models.Group;
 
 namespace GroupSwitch.Business.Services
 {
@@ -191,6 +193,7 @@ namespace GroupSwitch.Business.Services
         // compare sans tenir compte des majuscules ni des accents
         private static bool SameCourse(string subject, string name)
         {
+            name = Regex.Replace(name, @"^\s*cours\s+(de la |de l['’]|des |de |du |d['’])?", "", RegexOptions.IgnoreCase);
             return CultureInfo.InvariantCulture.CompareInfo
                 .IndexOf(subject, name, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
         }
