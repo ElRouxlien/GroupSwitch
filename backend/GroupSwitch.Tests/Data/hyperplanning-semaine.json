@@ -1,0 +1,45 @@
+{
+  "nom": "FonctionEmploiDuTemps",
+  "donneesSec": {
+    "donnees": {
+      "ListeCours": [
+        {
+          "G": 4,
+          "p": 0,
+          "d": 8,
+          "dom": "[1..6]",
+          "listeC": [
+            { "G": 0, "C": { "L": "Analyse I" } },
+            { "G": 1, "C": [{ "L": "MARTIN" }] },
+            { "G": 3, "C": [{ "L": "1303" }] },
+            { "G": 5, "C": {} }
+          ]
+        },
+        {
+          "G": 4,
+          "p": 133,
+          "d": 8,
+          "dom": "[4]",
+          "listeC": [
+            { "G": 14, "C": [{ "L": "1" }, { "L": "2" }] },
+            { "G": 0, "C": { "L": "Algorithmique III" } },
+            { "G": 1, "C": [{ "L": "DURAND" }] },
+            { "G": 3, "C": [{ "L": "1508" }] },
+            { "G": 5, "C": {} }
+          ]
+        }
+      ],
+      "ListeAnnulationsCours": [
+        {
+          "G": 4,
+          "motif": "Annulation",
+          "p": 112,
+          "d": 8,
+          "domaine": "[4]",
+          "listeContenus": [{ "G": 0, "C": { "L": "Bases de données I" } }],
+          "commentaire": "Le cours sera reporté en semaine 8-14"
+        }
+      ]
+    }
+  }
+}

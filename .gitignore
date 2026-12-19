@@ -1,0 +1,18 @@
+# build .NET
+bin/
+obj/
+.vs/
+*.user
+
+# base de données locale SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# secrets et configuration locale
+.env
+appsettings.*.local.json
+
+# frontend
+node_modules/
+dist/

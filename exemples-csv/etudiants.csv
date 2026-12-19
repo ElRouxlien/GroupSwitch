@@ -1,0 +1,18 @@
+Matricule;Nom;Prenom;Email;Categories
+E001;Lambert;Patrick;patrick.lambert@example.com;B1
+E002;Claes;Bob;;B1
+E003;Rossi;Carlo;;B1
+E004;Dupont;Émilie;emilie.dupont@example.com;B1
+E005;Van den Berg;Jean-François;;B1|Allègement
+E006;Martin;Zoé;;B1|Allègement
+E007;Leroy;Noah;;B2
+E008;Özdemir;Aylin;;B2
+E009;Petit;Léa;;B2|Dispense externe
+E010;Garcia;Hugo;;B2|B3
+E011;"Durand; dit ""Max""";Maxime;;B3
+E012;Janssens;Nina;;B2|Allègement
+E013;Moreau;Sacha;;B2|Allègement
+E001;Doublon;Matricule;;B2
+E014;Colonnes manquantes
+E015;Inconnu;Catégorie;;B9
+;Sans;Matricule;;B2
