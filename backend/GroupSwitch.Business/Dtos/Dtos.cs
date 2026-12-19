@@ -107,7 +107,8 @@ namespace GroupSwitch.Business.Dtos
     public record ScheduleRefreshDTO(int SessionCount, DateTime UpdatedAt);
 
     // Effet d'un changement de groupe sur l'horaire complet de l'étudiant (tous ses blocs).
-    // ScheduleKnown = false si les horaires n'ont pas été récupérés ou si le groupe n'est pas relié à Hyperplanning
+    // ScheduleKnown = false si l'horaire d'un des blocs de l'étudiant n'a pas été récupéré,
+    // ou si un de ses groupes n'est pas retrouvé dans Hyperplanning
     public record ChangeCheckDTO(bool ScheduleKnown, int ConflictsBefore, int ConflictsAfter, List<ConflictDTO> NewConflicts);
 
     // ----- recherche de solutions -----

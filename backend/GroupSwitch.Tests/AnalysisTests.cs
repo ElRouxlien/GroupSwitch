@@ -181,5 +181,37 @@ namespace GroupSwitch.Tests
 
             Assert.Equal("Incompatible", (await SolutionFor(g2)).Verdict);
         }
+
+        [Fact]
+        public async Task Solutions_OtherBlockWithoutSchedule_IsNotPresentedAsCompatible()
+        {
+            // les horaires de B3 n'ont jamais été récupérés : un conflit est possible, on ne peut pas le savoir
+            var b3 = await app.AddBlock("B3", "IODA B3");
+            await app.Use(async (IAssignmentService s) => await s.Assign(alice, await app.AddGroup(b3, "Groupe 1", 10)));
+            await Refresh(("Java", "1", 8, 10), ("Java", "2", 14, 16));
+
+            Assert.Equal("ToCheck", (await SolutionFor(g2)).Verdict);
+        }
+
+        [Fact]
+        public async Task Solutions_ConstraintWithoutCriterion_IsNotPresentedAsCompatible()
+        {
+            // contrainte impérative que le programme ne sait pas vérifier : c'est au coordinateur de la lire
+            app.Ai.Answer = () => """{"summary":"x","constraints":["Être avec son covoitureur"],"preferences":[]}""";
+            await Analyze();
+            await Refresh(("Java", "1", 8, 10), ("Java", "2", 14, 16));
+
+            Assert.Equal("ToCheck", (await SolutionFor(g2)).Verdict);
+        }
+
+        [Fact]
+        public async Task Solutions_GroupUnknownInHyperplanning_IsNotPresentedAsCompatible()
+        {
+            // faute de frappe dans le nom du groupe : aucune séance trouvée ne veut pas dire aucun cours
+            var typo = await app.AddGroup(b2, "Groupe 3", 10, "groupe trois");
+            await Refresh(("Java", "1", 8, 10), ("Java", "2", 14, 16));
+
+            Assert.Equal("ToCheck", (await SolutionFor(typo)).Verdict);
+        }
     }
 }

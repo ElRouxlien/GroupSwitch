@@ -114,8 +114,15 @@ namespace GroupSwitch.Business.Services
             var oldKeys = conflictsBefore.Select(c => (c.First.Id, c.Second.Id)).ToHashSet();
             var newConflicts = conflictsAfter.Where(c => !oldKeys.Contains((c.First.Id, c.Second.Id))).ToList();
 
+            // l'horaire n'est connu que s'il l'est pour TOUS les blocs de l'étudiant, pas seulement celui du changement
+            bool scheduleKnown = true;
+            foreach (var group in await GetGroupsWith(studentId, newGroup))
+            {
+                if (!await IsScheduleKnown(group)) scheduleKnown = false;
+            }
+
             return new ChangeCheckDTO(
-                newGroup.ScheduleName is not null && newGroup.StudyBlock!.ScheduleUpdatedAt is not null,
+                scheduleKnown,
                 conflictsBefore.Count,
                 conflictsAfter.Count,
                 ToDTO(newConflicts));
@@ -125,13 +132,34 @@ namespace GroupSwitch.Business.Services
         {
             var newGroup = await context.Groups.AsNoTracking().FirstAsync(g => g.Id == newGroupId);
 
-            // on remplace uniquement le groupe du même bloc, ses autres blocs restent dans l'horaire
-            var groups = (await GetGroups(studentId))
+            return Upcoming(await GetSessions(await GetGroupsWith(studentId, newGroup)));
+        }
+
+        // les groupes de l'étudiant après le changement :
+        // on remplace uniquement le groupe du même bloc, ses autres blocs ne bougent pas
+        private async Task<List<Group>> GetGroupsWith(int studentId, Group newGroup)
+        {
+            return (await GetGroups(studentId))
                 .Where(g => g.StudyBlockId != newGroup.StudyBlockId)
                 .Append(newGroup)
                 .ToList();
+        }
 
-            return Upcoming(await GetSessions(groups));
+        // Connaît-on vraiment l'horaire de ce groupe ? Aucune séance trouvée ne veut pas dire aucun cours.
+        private async Task<bool> IsScheduleKnown(Group group)
+        {
+            // horaires jamais récupérés pour ce bloc
+            if (!await context.StudyBlocks.AnyAsync(b => b.Id == group.StudyBlockId && b.ScheduleUpdatedAt != null))
+                return false;
+
+            var groupNames = await context.CourseSessions
+                .Where(s => s.StudyBlockId == group.StudyBlockId && s.GroupName != null)
+                .Select(s => s.GroupName)
+                .Distinct()
+                .ToListAsync();
+
+            // soit le bloc n'est pas divisé en groupes, soit on doit y retrouver le nom du groupe
+            return groupNames.Count == 0 || groupNames.Contains(group.ScheduleName);
         }
 
         // les groupes de l'étudiant, tous blocs confondus

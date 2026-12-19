@@ -208,7 +208,7 @@ L'IA aide à lire le motif. Elle ne modifie aucune donnée et ne dit jamais si u
 | Critère `activities` : le cours est dans l'horaire et sans conflit | selon `mandatory` |
 
 - Une vérification impérative ratée → `Incompatible`.
-- Une vérification impérative impossible (horaires absents, cours introuvable) → `ToCheck`, jamais `Compatible`.
+- Une vérification impérative impossible (horaire d'un des blocs de l'étudiant absent, groupe ou cours introuvable dans Hyperplanning, contrainte que le programme ne sait pas vérifier) → `ToCheck`, jamais `Compatible`.
 - Une préférence non respectée est seulement signalée.
 
 Sans analyse IA, la recherche marche quand même, avec seulement la capacité et les conflits.
@@ -257,7 +257,7 @@ Depuis `backend/`. Les tests démarrent la vraie API en mémoire avec une base S
 | `SecurityTests` | 401 / 403 sur les endpoints, JWT invalide ou expiré, données d'un autre étudiant |
 | `SignalRTests` | destinataires autorisés, connexion refusée sans token |
 
-Résultat au 19/12/2026 : **88 tests réussis sur 88**.
+Résultat au 19/12/2026 : **91 tests réussis sur 91**.
 
 L'application a aussi été essayée dans Edge avec de vrais horaires : connexion, demande, échange à trois, mise à jour en direct, import, répartition, exports. L'analyse a été essayée avec le mode simulé et de fausses réponses, pas encore avec un vrai modèle.
 

@@ -112,9 +112,12 @@ namespace GroupSwitch.Business.Services
             var checks = new List<SolutionCheckDTO>();
             var change = await scheduleService.CheckChange(studentId, group.Id);
 
-            if (!change.ScheduleKnown)
+            // un conflit trouvé est certain, même si une partie des horaires manque.
+            // Par contre, ne rien trouver ne prouve rien s'il manque des horaires.
+            if (change.ConflictsAfter <= change.ConflictsBefore && !change.ScheduleKnown)
             {
-                checks.Add(new SolutionCheckDTO("Conflits d'horaire", true, ToCheck, "Horaires Hyperplanning non récupérés pour ce groupe"));
+                checks.Add(new SolutionCheckDTO("Conflits d'horaire", true, ToCheck,
+                    "Il manque l'horaire Hyperplanning d'un des groupes de l'étudiant"));
             }
             else
             {
@@ -124,6 +127,15 @@ namespace GroupSwitch.Business.Services
             }
 
             if (analysis is null) return checks;
+
+            // Le programme ne sait vérifier que les plages horaires et les cours.
+            // S'il y a plus de contraintes impératives que de critères, au moins une reste à lire par le coordinateur.
+            int verifiable = analysis.AvoidSlots.Count(s => s.Mandatory) + analysis.Activities.Count(a => a.Mandatory);
+            if (analysis.Constraints.Count > verifiable)
+            {
+                checks.Add(new SolutionCheckDTO("Contraintes impératives du motif", true, ToCheck,
+                    "Non vérifiable par le programme : " + string.Join(", ", analysis.Constraints)));
+            }
 
             var sessions = await scheduleService.GetSessionsWithGroup(studentId, group.Id);
 
@@ -141,14 +153,14 @@ namespace GroupSwitch.Business.Services
         {
             string label = $"Éviter le {slot.Day} de {slot.From} à {slot.To}";
 
-            if (!scheduleKnown)
-                return new SolutionCheckDTO(label, slot.Mandatory, ToCheck, "Horaires non disponibles");
-
             var day = AnalysisParser.Days[slot.Day];
             var from = AnalysisParser.ParseHour(slot.From).ToTimeSpan();
             var to = AnalysisParser.ParseHour(slot.To).ToTimeSpan();
 
             int count = sessions.Count(s => s.Start.DayOfWeek == day && s.Start.TimeOfDay < to && s.End.TimeOfDay > from);
+
+            if (count == 0 && !scheduleKnown)
+                return new SolutionCheckDTO(label, slot.Mandatory, ToCheck, "Il manque une partie des horaires");
 
             return new SolutionCheckDTO(label, slot.Mandatory,
                 count == 0 ? Satisfied : NotSatisfied,
@@ -163,10 +175,13 @@ namespace GroupSwitch.Business.Services
             var courses = sessions.Where(s => SameCourse(s.Subject, activity.Name)).ToList();
 
             // pas trouvé ne veut pas dire impossible : l'étudiant a peut-être écrit le nom autrement
-            if (!scheduleKnown || courses.Count == 0)
+            if (courses.Count == 0)
                 return new SolutionCheckDTO(label, activity.Mandatory, ToCheck, "Cours introuvable dans l'horaire à venir");
 
             int count = ConflictFinder.Find(sessions).Count(c => courses.Contains(c.First) || courses.Contains(c.Second));
+
+            if (count == 0 && !scheduleKnown)
+                return new SolutionCheckDTO(label, activity.Mandatory, ToCheck, "Il manque une partie des horaires");
 
             return new SolutionCheckDTO(label, activity.Mandatory,
                 count == 0 ? Satisfied : NotSatisfied,
